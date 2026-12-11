@@ -1,0 +1,18 @@
+# Runtime data: uploaded files and who sent them (includes IP addresses)
+storage/*
+!storage/.gitkeep
+metadata.json
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Temp files created by the server
+.tmp-*
+.metadata.json.tmp
+.classes.json.tmp
+
+# OS / editor noise
+.DS_Store
+.vscode/
+.idea/
