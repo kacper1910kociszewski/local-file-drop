@@ -32,6 +32,8 @@ BASE_DIR = Path(__file__).resolve().parent
 STORAGE_DIR = BASE_DIR / "storage"
 STORAGE_DIR.mkdir(exist_ok=True)
 TMP_PREFIX = ".tmp-"
+# Placeholder keeping storage/ in git; never listed/downloadable/deletable.
+INTERNAL_STORAGE_FILES = {".gitkeep"}
 # Who sent each file: {stored_filename: {name, surname, class, submitted_at}}.
 # Kept outside storage/ so the folder only ever contains real uploads.
 METADATA_PATH = BASE_DIR / "metadata.json"
@@ -136,7 +138,8 @@ def list_files(origin_filter=None):
     metadata = load_metadata()
     out = []
     for p in STORAGE_DIR.iterdir():
-        if not p.is_file() or p.name.startswith(TMP_PREFIX):
+        if not p.is_file() or p.name.startswith(TMP_PREFIX) \
+                or p.name in INTERNAL_STORAGE_FILES:
             continue
         sender = metadata.get(p.name, {})
         origin = file_origin(sender)
@@ -256,7 +259,8 @@ def delete_all_files(origin_filter=None, class_filter=None):
     metadata = load_metadata()
     deleted = []
     for p in STORAGE_DIR.iterdir():
-        if not p.is_file() or p.name.startswith(TMP_PREFIX):
+        if not p.is_file() or p.name.startswith(TMP_PREFIX) \
+                or p.name in INTERNAL_STORAGE_FILES:
             continue
         sender = metadata.get(p.name, {})
         if origin_filter in ("host", "user") \
@@ -352,7 +356,8 @@ def _storage_signature():
     """Snapshot of storage contents (+ metadata/classes files)."""
     items = []
     for p in sorted(STORAGE_DIR.iterdir(), key=lambda x: x.name):
-        if p.is_file() and not p.name.startswith(TMP_PREFIX):
+        if p.is_file() and not p.name.startswith(TMP_PREFIX) \
+                and p.name not in INTERNAL_STORAGE_FILES:
             st = p.stat()
             items.append((p.name, st.st_size, st.st_mtime_ns))
     for extra in (METADATA_PATH, CLASSES_PATH):
@@ -1571,7 +1576,8 @@ class Handler(BaseHTTPRequestHandler):
     # -- downloads -------------------------------------------------------
     def download(self, raw_name):
         path = resolve(raw_name)
-        if path is None or not path.is_file():
+        if path is None or not path.is_file() \
+                or path.name in INTERNAL_STORAGE_FILES:
             self.send_error_json(404, "not found")
             return
         # Host uploads are public (everyone may download them); user
