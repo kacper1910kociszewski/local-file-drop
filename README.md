@@ -13,7 +13,7 @@ No accounts, no database, no dependencies — pure Python 3 standard library.
 On Windows, use `py` instead of `python3` in the commands below.
 
 ```bash
-git clone https://github.com/9pk5k9kfzq-png/local-file-drop.git
+git clone https://github.com/kacper1910kociszewski/local-file-drop.git
 cd local-file-drop
 python3 server.py
 ```
